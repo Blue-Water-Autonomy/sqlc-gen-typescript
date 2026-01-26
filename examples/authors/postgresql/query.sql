@@ -17,3 +17,7 @@ RETURNING *;
 -- name: DeleteAuthor :exec
 DELETE FROM authors
 WHERE id = $1;
+
+-- name: CountAuthors :one
+SELECT COUNT(*)::bigint
+FROM authors;

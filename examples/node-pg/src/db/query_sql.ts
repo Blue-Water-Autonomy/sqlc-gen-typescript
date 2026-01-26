@@ -115,3 +115,26 @@ export async function deleteAuthor(client: Client, args: DeleteAuthorArgs): Prom
     });
 }
 
+export const countAuthorsQuery = `-- name: CountAuthors :one
+SELECT COUNT(*)::bigint
+FROM authors`;
+
+export interface CountAuthorsRow {
+    col_0: string;
+}
+
+export async function countAuthors(client: Client): Promise<CountAuthorsRow | null> {
+    const result = await client.query({
+        text: countAuthorsQuery,
+        values: [],
+        rowMode: "array"
+    });
+    if (result.rows.length !== 1) {
+        return null;
+    }
+    const row = result.rows[0];
+    return {
+        col_0: row[0]
+    };
+}
+

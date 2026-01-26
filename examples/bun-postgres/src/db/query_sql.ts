@@ -98,3 +98,25 @@ export async function deleteAuthor(sql: Sql, args: DeleteAuthorArgs): Promise<vo
     await sql.unsafe(deleteAuthorQuery, [args.id]);
 }
 
+export const countAuthorsQuery = `-- name: CountAuthors :one
+SELECT COUNT(*)::bigint
+FROM authors`;
+
+export interface CountAuthorsRow {
+    col_0: string;
+}
+
+export async function countAuthors(sql: Sql): Promise<CountAuthorsRow | null> {
+    const rows = await sql.unsafe(countAuthorsQuery, []).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0];
+    if (!row) {
+        return null;
+    }
+    return {
+        col_0: row[0]
+    };
+}
+
