@@ -1,9 +1,11 @@
 name: ci
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag: <upstream version>-bwa.<release index> (e.g., v0.1.3-bwa.5)"
+        required: true
+        type: string
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,26 @@ jobs:
     - run: ./javy-x86_64-linux-v1.2.0 compile out.js -o examples/plugin.wasm
     - run: sqlc -f sqlc.dev.yaml diff
       working-directory: examples
+    - run: |
+        set -euo pipefail
+        sha=$(sha256sum examples/plugin.wasm | awk '{print $1}')
+        url="https://github.com/blue-water-autonomy/sqlc-gen-typescript/releases/download/${{ inputs.tag }}/plugin.wasm"
+        cat > RELEASE_NOTES.txt <<EOF
+        # Configuration
+        ```
+            version: '2'
+            plugins:
+            - name: ts
+              wasm:
+                url: ${url}
+                sha256: ${sha}
+        ```
+        EOF
+    - env:
+        # Fine-grained personal access token with access only to this repository, Permissions: "Contents, Access: Read and Write"
+        GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+      run: |
+        gh release create "${{ inputs.tag }}" \
+          examples/plugin.wasm \
+          --title "${{ inputs.tag }}" \
+          --notes-file RELEASE_NOTES.txt
