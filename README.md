@@ -6,6 +6,8 @@ This repository is a fork of the upstream
 [sqlc-dev/sqlc-gen-typescript](https://github.com/sqlc-dev/sqlc-gen-typescript)
 plugin to fix bugs and tweak it to fit our TypeScript/ESLint rules.
 
+To release a new version, run the manual `release` workflow in GitHub Actions.
+
 > [!CAUTION]
 > Here be dragons! This plugin is still in early access. Expect breaking changes, missing functionality, and sub-optimal output. Please report all issues and errors. Good luck!
 
