@@ -7,7 +7,7 @@ export function fieldName(
   column?: Column
 ): string {
   let name = `${prefix}_${index}`;
-  if (column) {
+  if (column?.name) {
     name = column.name;
   }
   return name
